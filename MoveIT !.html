@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVE IT – Byggematerialer leveret med kran</title>
+<meta name="description" content="MOVE IT – vognmandsforretning der leverer byggematerialer fra trælasthandlen på hele Sjælland. Grundforløbsprojekt GODS.">
+<style>
+:root{
+  --ink:#14171c; --ink2:#1e232b; --ink3:#2a313b;
+  --gray:#8a8f98; --mute:#5d636c; --line:#e6e4df; --paper:#f7f6f3; --white:#fff;
+  --orange:#ff8c00; --orange2:#ffb347; --glow:rgba(255,140,0,.35);
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.logo{font-weight:900;letter-spacing:.06em;text-decoration:none;font-size:1.45rem;white-space:nowrap}
+.logo .m{color:#9aa0a8}.logo .i{color:var(--orange)}
+.tag{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.15;margin-bottom:14px;letter-spacing:-.01em}
+.lead{color:var(--mute);font-size:1.08rem;max-width:680px;margin-bottom:44px}
+section{padding:110px 0;position:relative}
+.dark{background:var(--ink);color:#e9eaec}
+.dark .lead{color:#a9aeb6}
+.paper{background:var(--paper)}
+
+/* progress + nav */
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--orange),var(--orange2));z-index:60}
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,box-shadow .3s}
+header.solid{background:rgba(20,23,28,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;color:#c8ccd2;font-weight:600;font-size:.92rem;padding:8px 12px;border-radius:8px;transition:.2s}
+nav a:hover,nav a.on{color:#fff;background:rgba(255,255,255,.08)}
+#menu{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;background:radial-gradient(1200px 600px at 85% 10%,rgba(255,140,0,.18),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(255,140,0,.08),transparent 60%),var(--ink);color:#fff;overflow:hidden;padding:120px 0 80px}
+.hero .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.02em}
+.hero h1 .o{background:linear-gradient(90deg,var(--orange),var(--orange2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#b9bec5;font-size:1.2rem;max-width:560px;margin:22px 0 34px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;padding:15px 26px;border-radius:12px;transition:.25s}
+.btn.p{background:var(--orange);color:#fff;box-shadow:0 10px 30px var(--glow)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px var(--glow)}
+.btn.g{border:1px solid rgba(255,255,255,.2);color:#fff}
+.btn.g:hover{background:rgba(255,255,255,.06)}
+.truck{width:100%;max-width:460px;justify-self:end;filter:drop-shadow(0 30px 50px rgba(0,0,0,.5))}
+.truck .wheel{transform-origin:center;transform-box:fill-box;animation:spin 1.6s linear infinite}
+.truck .road{stroke-dasharray:24 18;animation:road 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes road{to{stroke-dashoffset:-42}}
+.hero .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:64px}
+.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:20px}
+.stat b{display:block;font-size:2rem;color:var(--orange);line-height:1}
+.stat span{color:#a9aeb6;font-size:.9rem}
+
+/* cards */
+.cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:.3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(20,23,28,.08);border-color:transparent}
+.card .ic{width:46px;height:46px;border-radius:12px;background:rgba(255,140,0,.12);display:grid;place-items:center;font-size:1.4rem;margin-bottom:16px}
+.card h3{font-size:1.12rem;margin-bottom:6px}
+.card p{color:var(--mute)}
+.dark .card{background:var(--ink2);border-color:var(--ink3)}
+.dark .card p{color:#a9aeb6}
+
+/* route */
+.route{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.map{background:var(--ink2);border:1px solid var(--ink3);border-radius:var(--r);padding:18px}
+.map svg{width:100%;height:auto;display:block}
+.map .path{stroke-dasharray:1400;stroke-dashoffset:1400}
+.map.go .path{animation:draw 3.5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.map text{font-size:12px;fill:#c8ccd2;font-weight:600}
+.map .lbl{fill:#fff;font-weight:800}
+.timeline{position:relative;list-style:none;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--orange),rgba(255,140,0,.15))}
+.timeline li{position:relative;padding:0 0 18px}
+.timeline li::before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--orange)}
+.timeline .t{font-weight:800;color:var(--orange);font-variant-numeric:tabular-nums}
+.timeline .w{font-weight:700;color:#fff}
+.timeline .d{color:#a9aeb6;font-size:.94rem}
+.timeline li.tk::after{content:"Tidskrav";position:absolute;right:0;top:2px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--orange);color:#fff;padding:3px 8px;border-radius:999px}
+.note{margin-top:26px;background:rgba(255,140,0,.08);border:1px solid rgba(255,140,0,.25);border-radius:12px;padding:18px 20px;color:#e9eaec}
+.note b{color:var(--orange)}
+
+/* capacity */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.pallets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:420px}
+.pal{aspect-ratio:1.2;border-radius:6px;background:#eceae5;position:relative;overflow:hidden}
+.pal.f{background:linear-gradient(135deg,var(--orange),var(--orange2))}
+.pal.r{background:repeating-linear-gradient(45deg,#c9cdd3 0 6px,#b6bbc2 6px 12px)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;color:var(--mute);font-size:.9rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.meter{height:12px;background:#eceae5;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--orange2));border-radius:999px;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.big{font-size:3.2rem;font-weight:900;line-height:1;color:var(--ink)}
+.big small{font-size:1rem;color:var(--mute);font-weight:600}
+
+/* calc */
+.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:10px}
+.cell{background:var(--ink2);border:1px solid var(--ink3);border-radius:14px;padding:18px;text-align:center}
+.cell b{display:block;font-size:1.8rem;color:#fff}
+.cell span{color:#a9aeb6;font-size:.85rem}
+.cell.minus b{color:#ff9d9d}
+.cell.res{background:linear-gradient(135deg,var(--orange),#ff6a00);border:0}
+.cell.res b,.cell.res span{color:#fff}
+.eq{margin-top:22px;font-size:1.15rem;color:#e9eaec}
+.eq b{color:var(--orange)}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.role{border-radius:var(--r);padding:26px;background:#fff;border:1px solid var(--line)}
+.role .n{font-size:2.6rem;font-weight:900;color:var(--orange);line-height:1}
+.role h3{margin:8px 0 4px}
+.role p{color:var(--mute);font-size:.95rem}
+
+/* lists */
+.check{list-style:none;display:grid;gap:12px}
+.check li{position:relative;padding-left:34px}
+.check li::before{content:"✓";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:.8rem;font-weight:900;display:grid;place-items:center}
+.check b{display:block}
+.check span{color:var(--mute)}
+.dark .check span{color:#a9aeb6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.box h3{margin-bottom:16px;font-size:1.2rem}
+
+/* apv table */
+.tbl{overflow-x:auto;border-radius:var(--r);border:1px solid var(--ink3)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:14px 16px;vertical-align:top;font-size:.95rem}
+th{background:var(--ink3);color:#fff;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+td{border-top:1px solid var(--ink3);color:#c8ccd2}
+td:first-child{color:#fff;font-weight:700}
+tr:hover td{background:rgba(255,255,255,.02)}
+.who{display:inline-block;background:rgba(255,140,0,.12);color:var(--orange2);font-weight:700;font-size:.82rem;padding:3px 10px;border-radius:999px}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 34px}
+.steps span{background:var(--ink2);border:1px solid var(--ink3);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.9rem}
+.steps span b{color:var(--orange);margin-right:6px}
+
+/* kram */
+.kram{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:40px}
+.k{border-radius:var(--r);padding:26px;background:linear-gradient(160deg,#fff,#fbf8f3);border:1px solid var(--line)}
+.k .L{font-size:3rem;font-weight:900;color:var(--orange);line-height:1}
+.k h3{margin:6px 0 4px}
+.k p{color:var(--mute);font-size:.94rem}
+
+.src{list-style:none;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.src li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.src a{color:var(--ink);font-weight:700;text-decoration:none}
+.src a:hover{color:var(--orange)}
+.src span{display:block;color:var(--mute);font-size:.88rem}
+footer{background:#0e1014;color:#8a8f98;padding:56px 0 36px}
+footer .wrap{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;margin-bottom:10px;font-size:.95rem}
+footer p{font-size:.92rem}
+footer .end{grid-column:1/-1;border-top:1px solid #1e232b;padding-top:22px;margin-top:10px;font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  nav{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:var(--ink);padding:12px 24px 20px}
+  nav.open{display:flex}
+  #menu{display:block}
+  .hero .grid,.route,.split,.cols{grid-template-columns:1fr}
+  .truck{justify-self:center;max-width:360px}
+  .hero .stats{grid-template-columns:repeat(2,1fr)}
+  .kram{grid-template-columns:repeat(2,1fr)}
+  .calc{grid-template-columns:repeat(3,1fr)}
+  footer .wrap{grid-template-columns:1fr}
+  section{padding:80px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<header id="hdr">
+  <div class="wrap">
+    <a href="#top" class="logo"><span class="m">MOVE</span> <span class="i">IT</span></a>
+    <button id="menu" aria-label="Menu">☰</button>
+    <nav id="nav">
+      <a href="#firma">Firmaet</a>
+      <a href="#rute">Ruten</a>
+      <a href="#biler">Biler</a>
+      <a href="#garage">Garage</a>
+      <a href="#ansatte">Ansatte</a>
+      <a href="#loen">Løn</a>
+      <a href="#krav">Chauffører</a>
+      <a href="#sikkerhed">Sikkerhed</a>
+      <a href="#sundhed">Sundhed</a>
+      <a href="#kilder">Kilder</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="tag">Vognmand · Køge · Hele Sjælland</span>
+        <h1>Byggematerialer<br>leveret <span class="o">med kran.</span><br>Til tiden.</h1>
+        <p>MOVE IT kører dine varer fra trælasthandlen direkte ud til dig – private og firmaer, hver hverdag fra kl. 04.00.</p>
+        <div class="btns">
+          <a href="#rute" class="btn p">Se ruten →</a>
+          <a href="#firma" class="btn g">Om MOVE IT</a>
+        </div>
+      </div>
+      <svg class="truck" viewBox="0 0 460 260" aria-hidden="true">
+        <line class="road" x1="0" y1="232" x2="460" y2="232" stroke="#3a414c" stroke-width="4"/>
+        <!-- trailer bed -->
+        <rect x="40" y="120" width="250" height="74" rx="6" fill="#2a313b"/>
+        <rect x="52" y="96" width="44" height="28" rx="3" fill="#ff8c00"/>
+        <rect x="102" y="96" width="44" height="28" rx="3" fill="#ffb347"/>
+        <rect x="152" y="96" width="44" height="28" rx="3" fill="#ff8c00"/>
+        <rect x="202" y="104" width="78" height="20" rx="3" fill="#9aa0a8"/>
+        <!-- crane -->
+        <rect x="292" y="70" width="14" height="124" rx="4" fill="#ff8c00"/>
+        <path d="M299 74 L196 34" stroke="#ff8c00" stroke-width="12" stroke-linecap="round"/>
+        <line x1="198" y1="36" x2="198" y2="80" stroke="#c8ccd2" stroke-width="2"/>
+        <rect x="186" y="80" width="24" height="12" rx="2" fill="#c8ccd2"/>
+        <!-- cab -->
+        <path d="M310 110 h70 q22 0 32 22 l14 30 v32 h-116z" fill="#e9eaec"/>
+        <path d="M330 120 h44 q12 0 18 14 l8 18 h-70z" fill="#14171c"/>
+        <rect x="310" y="176" width="116" height="18" fill="#9aa0a8"/>
+        <text x="112" y="168" font-size="30" font-weight="900" fill="#9aa0a8" font-family="Segoe UI,Arial" letter-spacing="2">MOVE</text>
+        <text x="216" y="168" font-size="30" font-weight="900" fill="#ff8c00" font-family="Segoe UI,Arial" letter-spacing="2">IT</text>
+        <!-- wheels -->
+        <g class="wheel"><circle cx="90" cy="206" r="24" fill="#14171c" stroke="#5d636c" stroke-width="6"/><line x1="90" y1="186" x2="90" y2="226" stroke="#5d636c" stroke-width="4"/></g>
+        <g class="wheel"><circle cx="150" cy="206" r="24" fill="#14171c" stroke="#5d636c" stroke-width="6"/><line x1="130" y1="206" x2="170" y2="206" stroke="#5d636c" stroke-width="4"/></g>
+        <g class="wheel"><circle cx="372" cy="206" r="24" fill="#14171c" stroke="#5d636c" stroke-width="6"/><line x1="372" y1="186" x2="372" y2="226" stroke="#5d636c" stroke-width="4"/></g>
+      </svg>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-n="5">0</b><span>faste ruter</span></div>
+      <div class="stat"><b data-n="18">0</b><span>paller pr. bil</span></div>
+      <div class="stat"><b data-n="25" data-s=" tm">0</b><span>kran på hver bil</span></div>
+      <div class="stat"><b data-n="9">0</b><span>ansatte</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FIRMA -->
+<section id="firma">
+  <div class="wrap">
+    <span class="tag rv">Virksomheden</span>
+    <h2 class="rv">Om MOVE IT</h2>
+    <p class="lead rv">MOVE IT leverer byggematerialer fra den lokale trælasthandel til private og erhvervskunder. Firmaet kører fem distrikter på Sjælland, og i projektet har jeg planlagt ruten Øst- og Sydsjælland.</p>
+    <div class="cards">
+      <div class="card rv"><div class="ic">🏗️</div><h3>Forretningsidé</h3><p>Byggematerialer fra trælasthandlen direkte ud til byggepladsen eller haven.</p></div>
+      <div class="card rv"><div class="ic">🗺️</div><h3>Geografisk område</h3><p>Storkøbenhavn og Amager, Nordsjælland, Midt- og Vestsjælland, Øst- og Sydsjælland samt Lolland, Falster og Møn.</p></div>
+      <div class="card rv"><div class="ic">🤝</div><h3>Kundeservice</h3><p>Pålidelig levering, tydelige tidsaftaler og sikker aflæsning med kran.</p></div>
+      <div class="card rv"><div class="ic">🌙</div><h3>Drift</h3><p>Bilerne bliver læsset om natten på trælasthandlen, Værftsvej 5 i Køge, og kører kl. 04.00 på hverdage.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- RUTE -->
+<section id="rute" class="dark">
+  <div class="wrap">
+    <span class="tag rv">Ruteplanlægning</span>
+    <h2 class="rv">Ruten Øst- og Sydsjælland</h2>
+    <p class="lead rv">Jeg har lagt ruten som en ring. Så kører bilen ikke frem og tilbage gennem Køge, og ruten bliver så kort som muligt.</p>
+    <div class="route">
+      <div class="map rv" id="map">
+        <svg viewBox="0 0 480 420">
+          <defs><filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path d="M470 0 Q430 120 440 200 Q455 300 400 420" fill="none" stroke="#2f3d52" stroke-width="40" opacity=".55"/>
+          <text x="424" y="60" fill="#5d7aa0">Køge Bugt</text>
+          <path class="path" d="M300 230 L330 110 L250 80 L120 120 L360 260 L330 340 L230 300 L280 245 L300 230" fill="none" stroke="#ff8c00" stroke-width="4" stroke-linejoin="round" filter="url(#gl)"/>
+          <g>
+            <circle cx="300" cy="230" r="11" fill="#fff"/><text class="lbl" x="296" y="234" font-size="11" fill="#14171c">K</text>
+            <text x="316" y="226">Trælasthandlen, Køge</text>
+            <circle cx="330" cy="110" r="8" fill="#ff8c00"/><text x="344" y="114">1 · Solrød Strand</text>
+            <circle cx="250" cy="80" r="8" fill="#ff8c00"/><text x="200" y="64">2 · Havdrup</text>
+            <circle cx="120" cy="120" r="8" fill="#ff8c00"/><text x="70" y="104">3 · Viby Sj.</text>
+            <circle cx="360" cy="260" r="8" fill="#ffb347"/><text x="374" y="264">4 · Strøby ⏰</text>
+            <circle cx="330" cy="340" r="8" fill="#ff8c00"/><text x="344" y="344">5 · Hårlev</text>
+            <circle cx="230" cy="300" r="8" fill="#9aa0a8"/><text x="120" y="318">6 · Herfølge (paller)</text>
+            <circle cx="280" cy="245" r="8" fill="#ffb347"/><text x="180" y="268">7 · Mimersvej ⏰</text>
+          </g>
+          <text x="20" y="404" fill="#5d636c" font-size="11">Skitse – ikke målfast</text>
+        </svg>
+      </div>
+      <div>
+        <ul class="timeline">
+          <li><span class="t">03.54</span> · <span class="w">Afgang fra garagen, Sleipnersvej 2</span><div class="d">Kører 5,8 km i firmabil til trælasthandlen, hvor lastbilen står læsset.</div></li>
+          <li><span class="t">04.00</span> · <span class="w">Afgang fra Værftsvej 5, Køge</span><div class="d">Lastbilen er læsset og kontrolleret.</div></li>
+          <li><span class="t">04.10–04.30</span> · <span class="w">Solrød Strand, Højvænget 6</span><div class="d">1 bundt lægter</div></li>
+          <li><span class="t">04.35–04.55</span> · <span class="w">Havdrup, Hovedgaden 30</span><div class="d">2 paller isolering og 1 kasse fittings</div></li>
+          <li><span class="t">05.03–05.23</span> · <span class="w">Viby Sjælland, Vibevej 36</span><div class="d">2 paller tagplader</div></li>
+          <li class="tk"><span class="t">05.52–06.12</span> · <span class="w">Strøby, Ærtevej 2</span><div class="d">1 palle strandsand – før kl. 07.00</div></li>
+          <li><span class="t">06.22–06.42</span> · <span class="w">Hårlev, Kærvej 18</span><div class="d">4 paller mursten</div></li>
+          <li><span class="t">06.52–07.12</span> · <span class="w">Herfølge, Grønlandsvej 17</span><div class="d">Henter 35 tomme paller</div></li>
+          <li class="tk"><span class="t">07.23–07.43</span> · <span class="w">Køge, Mimersvej 2A</span><div class="d">1 bundt armeringsstål – før kl. 09.00</div></li>
+          <li><span class="t">07.48–08.08</span> · <span class="w">Retur til Værftsvej 5</span><div class="d">De tomme paller læsses af.</div></li>
+          <li><span class="t">08.13</span> · <span class="w">Hjem til garagen, Sleipnersvej 2</span><div class="d">5,9 km i firmabilen. Lastbilen bliver på trælasthandlen til næste nats læsning.</div></li>
+        </ul>
+        <div class="note rv" style="margin-bottom:14px"><b>Sådan har jeg regnet:</b> Selve ringen fra trælasthandlen er <b>88 km</b> ifølge Google Maps – med turen fra og til garagen på Sleipnersvej 2 bliver det ca. <b>100 km</b>. Jeg har regnet med, at lastbilen kører <b>60 km/t</b> i gennemsnit – det står ikke i opgaven, men er min egen antagelse – og at hver aflæsning tager <b>20 minutter</b>. Så tager kørslen ca. 100 minutter. Den første rækkefølge jeg prøvede (Strøby først) var 108 km – ringen sparer ca. 20 km. <a href="https://www.google.com/maps/dir/Sleipnersvej+2,+4600+K%C3%B8ge/V%C3%A6rftsvej+5,+4600+K%C3%B8ge/H%C3%B8jv%C3%A6nget+6,+2680+Solr%C3%B8d+Strand/Hovedgaden+30,+4622+Havdrup/Vibevej+36,+4130+Viby+Sj%C3%A6lland/%C3%86rtevej+2,+4671+Str%C3%B8by/K%C3%A6rvej+18,+4652+H%C3%A5rlev/Gr%C3%B8nlandsvej+17,+4681+Herf%C3%B8lge/Mimersvej+2A,+4600+K%C3%B8ge/V%C3%A6rftsvej+5,+4600+K%C3%B8ge/Sleipnersvej+2,+4600+K%C3%B8ge" target="_blank" rel="noopener" style="color:var(--orange2)">Se ruten i Google Maps →</a> · <a href="https://docs.google.com/spreadsheets/d/1LHeEP960XQ3-zpxrB1EWXYJX3kL0kImNsJMgDaeZESU/edit?usp=sharing" target="_blank" rel="noopener" style="color:var(--orange2)">Se udregningen i regnearket →</a></div>
+        <div class="note rv"><b>Køretid og pauser:</b> Chaufføren kører fra garagen kl. 03.54 og er hjemme igen ca. 08.13 – ca. 4 timer og 20 minutters arbejde, hvoraf ca. 100 minutter er kørsel. En chauffør må højst køre 4½ time før 45 minutters pause, og der skal holdes pause efter 6 timers arbejde. Min tur er kortere end begge dele.</div>
+        <div class="note rv" style="margin-top:14px"><b>☕ Hvor holder chaufføren pause?</b> Pausen er ikke et krav på så kort en tur, men chaufføren må gerne holde en kort pause på 10–15 minutter <b>i Strøby ca. kl. 06.12</b>, lige efter det længste stræk på turen (29 km fra Viby). Her er Strøbys tidskrav (07.00) klaret, og Mimersvej skal først have sine varer kl. 09.00. Med 15 minutters pause kommer han til Mimersvej ca. kl. 07.38, så der er stadig god tid. Morgenmadspausen holder han i <b>frokoststuen på garagen</b>, når han er hjemme ca. kl. 08.13. Mellem to arbejdsdage skal chaufføren have mindst <b>11 timers hvile</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BILER -->
+<section id="biler">
+  <div class="wrap">
+    <span class="tag rv">Antal køretøjer</span>
+    <h2 class="rv">Biler og plads på ladet</h2>
+    <p class="lead rv">Der er én chauffør og én bil på hver rute. Med 5 ruter skal jeg bruge 5 lastbiler hver dag – plus 1 ekstra, når en bil skal til service, syn eller reparation.</p>
+    <div class="split">
+      <div class="rv">
+        <div class="pallets" id="pallets"></div>
+        <div class="legend"><span><i style="background:linear-gradient(135deg,#ff8c00,#ffb347)"></i>Varer ved afgang (≈12)</span><span><i style="background:repeating-linear-gradient(45deg,#c9cdd3 0 4px,#b6bbc2 4px 8px)"></i>35 tomme paller i 3 stakke (≈3)</span><span><i style="background:#eceae5"></i>Fri plads</span></div>
+      </div>
+      <div class="rv">
+        <div class="big"><span data-n="12">0</span><small> / 18 pallepladser</small></div>
+        <div class="meter"><span data-w="66.6"></span></div>
+        <p style="color:var(--mute);margin:14px 0 26px">Ved afgang har bilen 9 paller, 1 kasse og 2 bundter med. De tomme paller hentes i Herfølge, når der kun er armeringsstålet tilbage. Derfor kan ruten klares med én bil uden anhænger.</p>
+        <div class="cards" style="grid-template-columns:repeat(4,1fr)">
+          <div class="card" style="padding:20px"><b style="font-size:1.8rem;color:var(--orange)">6</b><p>lastbiler</p></div>
+          <div class="card" style="padding:20px"><b style="font-size:1.8rem;color:var(--orange)">2</b><p>anhængere</p></div>
+          <div class="card" style="padding:20px"><b style="font-size:1.8rem;color:var(--orange)">1</b><p>varevogn</p></div>
+          <div class="card" style="padding:20px"><b style="font-size:1.8rem;color:var(--orange)">5</b><p>firmabiler</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GARAGE -->
+<section id="garage" class="paper">
+  <div class="wrap">
+    <span class="tag rv">Sleipnersvej 2 · 4600 Køge</span>
+    <h2 class="rv">Garagen og bygningerne</h2>
+    <p class="lead rv">Garagen ligger i Skandinavisk Transport Center nordvest for Køge – et område til transport og logistik, tæt på motorvejen og kort fra trælasthandlen. Lastbilerne bliver kørt til trælasthandlen om aftenen og læsset om natten. Om morgenen møder chaufføren på garagen og kører i en firmabil de 5,8 km hen til lastbilen – og hjem igen i firmabilen, når turen er slut.</p>
+    <div class="cards">
+      <div class="card rv"><div class="ic">🏢</div><h3>Kontor</h3><p>Plads til vognmanden og disponenten, og et lille mødelokale.</p></div>
+      <div class="card rv"><div class="ic">☕</div><h3>Frokoststue</h3><p>Køkken, hvor de ansatte kan holde pause.</p></div>
+      <div class="card rv"><div class="ic">🚿</div><h3>Omklædning</h3><p>Bad, toilet og skabe til arbejdstøj – til mænd og kvinder.</p></div>
+      <div class="card rv"><div class="ic">🔧</div><h3>Værksted</h3><p>2 høje porte og en lift, så en lastbil og en anhænger kan stå inde samtidig.</p></div>
+      <div class="card rv"><div class="ic">💧</div><h3>Vaskehal</h3><p>Filter i afløbet, så olie og beskidt vand ikke løber ud i kloakken.</p></div>
+      <div class="card rv"><div class="ic">📦</div><h3>Lager</h3><p>Reservedele, dæk, olie og AdBlue.</p></div>
+      <div class="card rv"><div class="ic">🅿️</div><h3>Parkering</h3><p>Til den ekstra lastbil, anhængerne og de ansattes biler – med hegn og lys.</p></div>
+      <div class="card rv"><div class="ic">🧯</div><h3>Udstyr</h3><p>Værktøj, kompressor, GPS-program til ruter, brandslukkere, førstehjælp og hjertestarter.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANSATTE -->
+<section id="ansatte">
+  <div class="wrap">
+    <span class="tag rv">Organisation</span>
+    <h2 class="rv">9 ansatte – hver med sin opgave</h2>
+    <p class="lead rv">En revisor uden for firmaet hjælper med regnskabet, og store reparationer og syn bliver lavet på et andet værksted.</p>
+    <div class="team">
+      <div class="role rv"><div class="n">1</div><h3>Vognmand</h3><p>Ejer firmaet og står for penge, kunder og at ansætte folk.</p></div>
+      <div class="role rv"><div class="n">1</div><h3>Disponent</h3><p>Planlægger ruterne og holder kontakt med chaufførerne, mens de kører.</p></div>
+      <div class="role rv"><div class="n">1</div><h3>Mekaniker</h3><p>Passer bilerne, skifter dæk, tjekker kranerne og vasker bilerne.</p></div>
+      <div class="role rv"><div class="n">6</div><h3>Chauffører</h3><p>5 faste med hver sin rute og 1 fast afløser, der kender alle ruter.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UDREGNING -->
+<section class="dark">
+  <div class="wrap">
+    <span class="tag rv">Udregning</span>
+    <h2 class="rv">Hvorfor 6 chauffører?</h2>
+    <p class="lead rv">Der køres ca. 250 dage om året. Med 5 ruter er det 5 × 250 = <b style="color:#fff">1.250 chaufførdage</b>. Men en chauffør kan ikke køre alle dage:</p>
+    <div class="calc rv">
+      <div class="cell"><b>250</b><span>kørselsdage</span></div>
+      <div class="cell minus"><b>−25</b><span>ferie (5 uger)</span></div>
+      <div class="cell minus"><b>−5</b><span>feriefridage</span></div>
+      <div class="cell minus"><b>−8</b><span>sygedage</span></div>
+      <div class="cell minus"><b>−2</b><span>kursus</span></div>
+      <div class="cell res"><b>210</b><span>dage pr. chauffør</span></div>
+    </div>
+    <p class="eq rv">1.250 ÷ 210 = 5,95 → <b>6 chauffører</b>. Ved barsel eller lang sygdom lejer jeg en chauffør fra et vikarbureau.</p>
+  </div>
+</section>
+
+<!-- LØN -->
+<section id="loen">
+  <div class="wrap">
+    <span class="tag rv">Overenskomst og løn</span>
+    <h2 class="rv">3F-overenskomsten og chaufførens løn</h2>
+    <p class="lead rv">En overenskomst er en aftale mellem arbejdsgivere og fagforening om løn og arbejdsvilkår. MOVE IT er en vognmand, så jeg følger <b>Transportoverenskomsten 2025–2028</b> mellem DTL (Danske Vognmænd) og 3F Transport.</p>
+    <div class="cols">
+      <div class="box rv">
+        <h3>Det står der i overenskomsten</h3>
+        <ul class="check">
+          <li><b>Arbejdstid</b><span>37 timer om ugen.</span></li>
+          <li><b>Løn</b><span>En fast mindsteløn pr. time plus tillæg for at være chauffør, for anciennitet og for kran eller anhænger.</span></li>
+          <li><b>Pension</b><span>13 % af lønnen: arbejdsgiveren betaler 11 % og chaufføren 2 %.</span></li>
+          <li><b>Ferie og fri</b><span>5 ugers ferie og 5 feriefridage om året.</span></li>
+          <li><b>Tillæg</b><span>Ekstra betaling for overarbejde og for arbejde på skæve tidspunkter.</span></li>
+          <li><b>Andet</b><span>Regler om sygdom, barsel, efteruddannelse og opsigelse.</span></li>
+        </ul>
+      </div>
+      <div class="box rv">
+        <h3>Månedsløn – chauffør ansat i 1 år</h3>
+        <table style="min-width:0;width:100%">
+          <tbody>
+            <tr><td style="color:var(--mute);font-weight:400;border:0;padding:6px 0">Grundløn</td><td style="text-align:right;color:var(--ink);border:0;padding:6px 0">159,65 kr.</td></tr>
+            <tr><td style="color:var(--mute);font-weight:400;border:0;padding:6px 0">Chaufførtillæg</td><td style="text-align:right;color:var(--ink);border:0;padding:6px 0">14,50 kr.</td></tr>
+            <tr><td style="color:var(--mute);font-weight:400;border:0;padding:6px 0">Anciennitetstillæg (efter 9 mdr.)</td><td style="text-align:right;color:var(--ink);border:0;padding:6px 0">8,15 kr.</td></tr>
+            <tr><td style="color:var(--mute);font-weight:400;border:0;padding:6px 0">Tillæg for kran/anhænger</td><td style="text-align:right;color:var(--ink);border:0;padding:6px 0">3,80 kr.</td></tr>
+            <tr><td style="color:var(--ink);border-top:1px solid var(--line);padding:8px 0">Timeløn i alt</td><td style="text-align:right;color:var(--ink);font-weight:800;border-top:1px solid var(--line);padding:8px 0">186,10 kr.</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--mute);margin:14px 0 6px">37 timer × 52 uger ÷ 12 = 160,33 timer om måneden</p>
+        <div class="big"><span>29.838</span><small> kr. om måneden før skat</small></div>
+        <p style="color:var(--mute);margin:12px 0 18px">Pension: 3.282 kr. fra MOVE IT + 597 kr. fra chaufføren = <b style="color:var(--ink)">3.879 kr.</b> om måneden.</p>
+        <a href="https://docs.google.com/spreadsheets/d/1LHeEP960XQ3-zpxrB1EWXYJX3kL0kImNsJMgDaeZESU/edit?usp=sharing" target="_blank" rel="noopener" class="btn p">Se hele udregningen i regnearket →</a>
+      </div>
+    </div>
+    <p class="rv" style="color:var(--mute);margin-top:22px;font-size:.92rem">Satserne gælder fra 1. marts 2026. Turen starter kl. 04.00, og der kan komme et tillæg på 52,65 kr. i timen for arbejdet før kl. 06 – det skal aftales lokalt, så det er ikke regnet med i månedslønnen.</p>
+  </div>
+</section>
+
+<!-- KRAV -->
+<section id="krav" class="paper">
+  <div class="wrap">
+    <span class="tag rv">Chaufførerne</span>
+    <h2 class="rv">Det skal en MOVE IT-chauffør kunne</h2>
+    <p class="lead rv">Billettering og crowd control hører til bus og taxa. MOVE IT kører kun med varer – men mine chauffører møder kunder hver dag, så det er vigtigt, at de er gode til mennesker.</p>
+    <div class="cols">
+      <div class="box rv">
+        <h3>Formelle krav</h3>
+        <ul class="check">
+          <li><b>Kørekort C (og C/E)</b><span>Lastbil – og med anhænger på de 2 biler.</span></li>
+          <li><b>Chaufførbevis (kode 95)</b><span>Fra chaufføruddannelsen. Gods fra 21 år.</span></li>
+          <li><b>Kursus hvert 5. år</b><span>35 timer, ellers mister man beviset.</span></li>
+          <li><b>Krancertifikat D</b><span>Til kraner fra 8 til 25 tm.</span></li>
+          <li><b>Digitalt førerkort</b><span>Holder styr på køretid og pauser.</span></li>
+          <li><b>Lægeattest</b><span>Til både kørekort og krancertifikat.</span></li>
+          <li><b>Lastsikring</b><span>Varerne skal spændes fast.</span></li>
+        </ul>
+      </div>
+      <div class="box rv">
+        <h3>Bløde kvalifikationer og fremtræden</h3>
+        <ul class="check">
+          <li><b>Kundeservice</b><span>Høflig, hjælpsom og kan svare på spørgsmål.</span></li>
+          <li><b>Kommer til tiden</b><span>Ringer til kunden, hvis han bliver forsinket.</span></li>
+          <li><b>Passer på varerne</b><span>Kunden skriver under, når varerne er afleveret.</span></li>
+          <li><b>Tænker på sikkerheden</b><span>Spærrer af, når kranen bruges.</span></li>
+          <li><b>Klarer sig selv</b><span>Løser problemer alene på turen.</span></li>
+          <li><b>Kører roligt</b><span>Sparer diesel og skåner bilen og miljøet.</span></li>
+          <li><b>Pæn fremtræden</b><span>Arbejdstøj med logo, ren bil, ingen rygning eller alkohol.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIKKERHED -->
+<section id="sikkerhed" class="dark">
+  <div class="wrap">
+    <span class="tag rv">Arbejdsmiljø</span>
+    <h2 class="rv">Sikkerhed først</h2>
+    <p class="lead rv">Firmaer med 10 eller flere ansatte skal have en arbejdsmiljøorganisation (AMO). MOVE IT har 8 ansatte plus vognmanden, så jeg taler direkte med de ansatte om sikkerheden og holder et arbejdsmiljømøde hver januar. Jeg har alligevel valgt, at chaufførerne vælger en arbejdsmiljørepræsentant – de har det farligste arbejde og er alene på turen.</p>
+    <div class="cards" style="margin-bottom:70px">
+      <div class="card rv"><div class="ic">🔍</div><h3>Tjek hver morgen</h3><p>Lys, dæk, bremser, kran og at varerne er spændt fast.</p></div>
+      <div class="card rv"><div class="ic">🛠️</div><h3>Fast service</h3><p>Bilerne efter plan – kranerne tjekkes mindst én gang om året.</p></div>
+      <div class="card rv"><div class="ic">📵</div><h3>Ingen mobil i hånden</h3><p>Disponenten ringer kun, når bilen holder stille eller via håndfri.</p></div>
+      <div class="card rv"><div class="ic">📝</div><h3>Lær af fejl</h3><p>Ulykker og nær-ulykker skrives ned. Skader med fravær meldes til Arbejdstilsynet.</p></div>
+    </div>
+
+    <h2 class="rv" style="font-size:1.9rem">APV – arbejdspladsvurdering</h2>
+    <p class="lead rv">En skriftlig plan over, hvad der kan være farligt eller hårdt på arbejdet, og hvad jeg gør ved det. Den laves igen mindst hvert 3. år.</p>
+    <div class="steps rv"><span><b>1</b>Find problemerne</span><span><b>2</b>Vurder dem</span><span><b>3</b>Se på sygedage</span><span><b>4</b>Lav en plan</span><span><b>5</b>Følg op</span></div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr><th>Problem</th><th>Hvad kan ske?</th><th>Hvad gør jeg?</th><th>Hvem?</th></tr></thead>
+        <tbody>
+          <tr><td>Aflæsning med kran</td><td>Det, der løftes, falder ned eller rammer nogen</td><td>Spær af, hjelm, krancertifikat og kranen tjekkes hvert år</td><td><span class="who">Chauffør · Vognmand</span></td></tr>
+          <tr><td>Ind og ud af førerhus og op på ladet</td><td>Man falder, især når det er glat</td><td>Trin og håndtag, skridsikre sko, salt og sand</td><td><span class="who">Chauffør · Mekaniker</span></td></tr>
+          <tr><td>Tunge løft</td><td>Ondt i ryg og skuldre</td><td>Kran eller sækkevogn, kursus i at løfte rigtigt</td><td><span class="who">Vognmand</span></td></tr>
+          <tr><td>At møde kl. 04.00</td><td>Træthed og flere ulykker</td><td>Hold pauserne, faste ruter</td><td><span class="who">Disponent</span></td></tr>
+          <tr><td>Mørke og glat føre</td><td>Trafikulykker</td><td>Vinterdæk, service, ingen mobil i hånden, kurser</td><td><span class="who">Vognmand · Chauffør</span></td></tr>
+          <tr><td>Aflæsning ved vejkanten</td><td>Chaufføren bliver ramt af en bil</td><td>Refleksvest, blinklys og afspærring</td><td><span class="who">Chauffør</span></td></tr>
+          <tr><td>Varer der ikke er spændt fast</td><td>Varerne flytter sig</td><td>Stropper og tjek før afgang</td><td><span class="who">Chauffør</span></td></tr>
+          <tr><td>Olie og kemi</td><td>Udslæt og dampe</td><td>Handsker, læs vejledningen, udsugning</td><td><span class="who">Mekaniker</span></td></tr>
+          <tr><td>Støj og vibrationer</td><td>Dårlig hørelse, ondt i ryggen</td><td>Høreværn og gode sæder</td><td><span class="who">Mekaniker · Vognmand</span></td></tr>
+          <tr><td>Alene og travlt</td><td>Stress og utryghed</td><td>Køreplan med god tid, fast kontakt, årlig samtale</td><td><span class="who">Disponent</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SUNDHED -->
+<section id="sundhed">
+  <div class="wrap">
+    <span class="tag rv">Sund levevis</span>
+    <h2 class="rv">En sund chauffør er en glad chauffør</h2>
+    <p class="lead rv">Sund levevis handler om de vaner, der har betydning for, om man er sund og rask. Man taler tit om KRAM – og søvn og stress er også vigtige.</p>
+    <div class="kram">
+      <div class="k rv"><div class="L">K</div><h3>Kost</h3><p>Masser af frugt, grønt og grovbrød. Drik vand i stedet for sodavand.</p></div>
+      <div class="k rv"><div class="L">R</div><h3>Rygning</h3><p>Giver større risiko for kræft og sygdomme i hjerte og lunger.</p></div>
+      <div class="k rv"><div class="L">A</div><h3>Alkohol</h3><p>For meget er dårligt for kroppen – og man kører aldrig efter druk.</p></div>
+      <div class="k rv"><div class="L">M</div><h3>Motion</h3><p>Mindst 30 minutter hver dag, så man bliver lidt forpustet.</p></div>
+    </div>
+    <div class="cols">
+      <div class="box rv">
+        <h3>Det er svært for en chauffør</h3>
+        <ul class="check">
+          <li><b>Man sidder ned i mange timer</b><span>Kan give overvægt, ondt i ryggen og hjertesygdomme.</span></li>
+          <li><b>Man møder kl. 04.00</b><span>Man skal tidligt i seng for at få sovet nok.</span></li>
+          <li><b>Usund mad på farten</b><span>Burgere og slik fra tanken er lige ved hånden.</span></li>
+          <li><b>Tunge løft</b><span>Ryg, skuldre og knæ bliver slidt.</span></li>
+        </ul>
+      </div>
+      <div class="box rv">
+        <h3>Det gør MOVE IT</h3>
+        <ul class="check">
+          <li><b>Frugt og vand</b><span>Med i bilen hver morgen – og køleskab til madpakken.</span></li>
+          <li><b>Sundhedsordning</b><span>Fysioterapeut og kiropraktor via pensionen i PensionDanmark.</span></li>
+          <li><b>Motion</b><span>Tilskud til fitness og et fælles motionsløb hvert år.</span></li>
+          <li><b>Gode arbejdsstillinger</b><span>Gode sæder og kran med fjernbetjening.</span></li>
+          <li><b>Røgfri arbejdsplads</b><span>Firmaet betaler rygestopkursus.</span></li>
+          <li><b>Sundhedstjek</b><span>Blodtryk, vægt og kondition én gang om året.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KILDER -->
+<section id="kilder" class="paper" style="padding:80px 0">
+  <div class="wrap">
+    <span class="tag rv">Kilder</span>
+    <h2 class="rv">Her kommer oplysningerne fra</h2>
+    <p class="lead rv">Klik på en kilde for at læse mere. Km mellem hvert stop er fra Google Maps. Tiderne er regnet med 60 km/t og 20 minutters aflæsning pr. kunde.</p>
+    <ul class="src rv">
+        <li><a href="https://www.google.com/maps/dir/Sleipnersvej+2,+4600+K%C3%B8ge/V%C3%A6rftsvej+5,+4600+K%C3%B8ge/H%C3%B8jv%C3%A6nget+6,+2680+Solr%C3%B8d+Strand/Hovedgaden+30,+4622+Havdrup/Vibevej+36,+4130+Viby+Sj%C3%A6lland/%C3%86rtevej+2,+4671+Str%C3%B8by/K%C3%A6rvej+18,+4652+H%C3%A5rlev/Gr%C3%B8nlandsvej+17,+4681+Herf%C3%B8lge/Mimersvej+2A,+4600+K%C3%B8ge/V%C3%A6rftsvej+5,+4600+K%C3%B8ge/Sleipnersvej+2,+4600+K%C3%B8ge" target="_blank" rel="noopener">Google Maps – min rute ↗</a><span>Km mellem hvert stop – ringen er 88 km, ca. 100 km med turen fra og til garagen.</span></li>
+        <li><a href="https://www.google.com/maps/dir/V%C3%A6rftsvej+5,+4600+K%C3%B8ge/%C3%86rtevej+2,+4671+Str%C3%B8by/K%C3%A6rvej+18,+4652+H%C3%A5rlev/Hovedgaden+30,+4622+Havdrup/H%C3%B8jv%C3%A6nget+6,+2680+Solr%C3%B8d+Strand/Vibevej+36,+4130+Viby+Sj%C3%A6lland/Gr%C3%B8nlandsvej+17,+4681+Herf%C3%B8lge/Mimersvej+2A,+4600+K%C3%B8ge/V%C3%A6rftsvej+5,+4600+K%C3%B8ge" target="_blank" rel="noopener">Google Maps – den første rækkefølge ↗</a><span>Til sammenligning: 108 km.</span></li>
+        <li><a href="https://eur-lex.europa.eu/eli/reg/2006/561/oj" target="_blank" rel="noopener">EU-forordning 561/2006 (køre- og hviletid) ↗</a><span>Højst 4½ times kørsel før 45 minutters pause.</span></li>
+        <li><a href="https://www.retsinformation.dk/api/pdf/194944" target="_blank" rel="noopener">Bekendtgørelse om kvalifikationskrav til chauffører ↗</a><span>Chaufførbevis (kode 95) og alderskrav på 21 år for lastbil.</span></li>
+        <li><a href="https://www.lovguiden.dk/loven/bekendtg%C3%B8relse-om-kvalifikationskrav-til-visse-chauff%C3%B8rer-i-vejtransport/kapitel-3-4" target="_blank" rel="noopener">Lovguiden – efteruddannelse for chauffører ↗</a><span>Kursus på mindst 35 timer.</span></li>
+        <li><a href="https://at.dk/en/regulations/guidelines/certificates-crane-drivers-b-2-1-1" target="_blank" rel="noopener">Arbejdstilsynet – krancertifikater ↗</a><span>D-certifikat til lastbilkraner over 8 til og med 25 tm.</span></li>
+        <li><a href="https://www.retsinformation.dk/api/pdf/241659" target="_blank" rel="noopener">Arbejdstilsynet – AMO i små virksomheder ↗</a><span>Højst 9 ansatte: ingen pligt til AMO.</span></li>
+        <li><a href="https://www.retsinformation.dk/eli/lta/2024/65/pdf" target="_blank" rel="noopener">Bekendtgørelse om systematisk arbejdsmiljøarbejde ↗</a><span>APV mindst hvert 3. år og årlig arbejdsmiljødrøftelse.</span></li>
+        <li><a href="https://www.3f.dk/-/media/files/artikler/overenskomst/transportgruppen/dtl-a-transportoverenskomst---version-2-2025-2028.pdf" target="_blank" rel="noopener">3F og DTL – Transportoverenskomsten 2025–2028 ↗</a><span>Løn, tillæg, pension (13 %), 37 timer og 5 feriefridage.</span></li>
+        <li><a href="https://www.borger.dk/sundhed-og-sygdom/forebyg-sygdom/motionsraad" target="_blank" rel="noopener">Borger.dk – Sundhedsstyrelsens motionsråd ↗</a><span>Voksne: mindst 30 minutters fysisk aktivitet hver dag.</span></li>
+        <li><a href="https://www.danskindustri.dk/medlemsforeninger/foreningssites/atl/nyhedsmappe/2025/02/medarbejderne-kan-fa-hjalp-med-online-fysioterapi/" target="_blank" rel="noopener">PensionDanmark – sundhedsordning ↗</a><span>Fysioterapeut og kiropraktor via pensionen.</span></li>
+        <li><a href="https://media.mileway.com/wp-content/uploads/sites/3/2021/03/21124804/Sleipnersvej-2_Mileway_brochure.pdf" target="_blank" rel="noopener">Sleipnersvej 2, Køge – ejendommen ↗</a><span>Erhvervsområde nordvest for Køge, ca. 2 km til motorvejen.</span></li>
+        <li><a href="https://docs.google.com/spreadsheets/d/1LHeEP960XQ3-zpxrB1EWXYJX3kL0kImNsJMgDaeZESU/edit?usp=sharing" target="_blank" rel="noopener">MOVE IT – regneark med udregninger ↗</a><span>Køreplan fra garagen ved 60 km/t, antal chauffører, månedsløn og pension.</span></li>
+    </ul>
+    <div class="note rv" style="margin-top:28px;color:#2a2a2a"><b>🤖 Brug af AI (Claude)</b><br>Jeg har brugt AI (Claude) til at finde fakta, regne antal chauffører og løn ud, finpudse teksterne og lave hjemmesiden.<br><br>Jeg har selv fundet på firmaet <b style="color:#9a9a9a">MOVE</b> <b style="color:var(--orange)">IT</b>, lavet køreplanen og regnet den ud. AI har hjulpet med at tjekke køreplanen og finde en kortere rækkefølge på ruten. AI er brugt som et hjælpemiddel og ikke til at lave hele projektet.<br><br>Jeg har også fået hjælp af min kæreste til at lave projektet.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span class="logo"><span class="m">MOVE</span> <span class="i">IT</span></span>
+      <p style="margin-top:12px">Byggematerialer leveret med kran – på hele Sjælland, hver hverdag.</p>
+    </div>
+    <div>
+      <h4>Kontor og garage</h4>
+      <p>Sleipnersvej 2<br>4600 Køge</p>
+    </div>
+    <div>
+      <h4>Bilerne kører fra</h4>
+      <p>Trælasthandlen, Værftsvej 5<br>4600 Køge · Hverdage fra kl. 04.00</p>
+    </div>
+    <div class="end">
+      <span>MOVE IT er et opdigtet firma lavet til et grundforløbsprojekt (GODS).</span>
+      <a href="#top" style="text-decoration:none">↑ Til toppen</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // pallets
+  var p=document.getElementById('pallets');
+  for(var i=0;i<18;i++){var d=document.createElement('div');d.className='pal'+(i<12?' f':i<15?' r':'');p.appendChild(d);}
+
+  var hdr=document.getElementById('hdr'),bar=document.getElementById('bar');
+  function onScroll(){
+    var h=document.documentElement,s=h.scrollTop,m=h.scrollHeight-h.clientHeight;
+    bar.style.width=(m>0?s/m*100:0)+'%';
+    hdr.classList.toggle('solid',s>40);
+    var on=null;document.querySelectorAll('main section[id]').forEach(function(sec){if(sec.getBoundingClientRect().top<120)on=sec.id;});
+    document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+on);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var nav=document.getElementById('nav');
+  document.getElementById('menu').onclick=function(){nav.classList.toggle('open');};
+  nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){nav.classList.remove('open');};});
+
+  function count(el){
+    var n=+el.dataset.n,s=el.dataset.s||'',t0=null;
+    function step(t){if(!t0)t0=t;var k=Math.min((t-t0)/1200,1);el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+s;if(k<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var el=e.target;
+      if(el.classList.contains('rv'))el.classList.add('in');
+      if(el.dataset.n)count(el);
+      if(el.dataset.w)el.style.width=el.dataset.w+'%';
+      if(el.id==='map')el.classList.add('go');
+      io.unobserve(el);
+    });
+  },{threshold:.15}):null;
+  var els=document.querySelectorAll('.rv,[data-n],[data-w],#map');
+  if(io)els.forEach(function(el){io.observe(el);});
+  else els.forEach(function(el){el.classList.add('in','go');if(el.dataset.n)el.textContent=el.dataset.n+(el.dataset.s||'');if(el.dataset.w)el.style.width=el.dataset.w+'%';});
+})();
+</script>
+</body>
+</html>
